@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大学受験スロット</title>
+<style>
+:root{
+  --bg:#091326;--panel:#111d32;--panel2:#0d182b;--line:#46516a;
+  --gold:#d7b76e;--gold2:#ffe29a;--text:#eef1ff;--muted:#aebbd2;
+  --blue:#8fc5ff;--red:#c51f36;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 15%,#1b2946 0,#0b1529 52%,#070e1c 100%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{height:72px;background:#081120eF;border-bottom:1px solid #303b52;display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:14px;font-size:clamp(17px,3vw,26px);font-weight:800;letter-spacing:.04em}
+.logo{width:50px;height:50px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;font-size:25px;color:var(--gold2);box-shadow:0 0 16px #d7b76e25}
+.header-actions{display:flex;align-items:center;gap:clamp(10px,3vw,30px);font-size:clamp(14px,2.4vw,22px);font-weight:700}
+.header-actions button{border:0;background:none;color:#cbd5eb;font:inherit;cursor:pointer}
+.sound{padding:5px 9px;border-radius:8px;background:#44391f;color:#ffe7ad;font-size:16px}
+main{max-width:1100px;margin:0 auto;padding:28px 12px 50px}
+.rankbar{border:2px solid #756448;border-radius:15px;background:linear-gradient(110deg,#1a2940,#111b30);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px;box-shadow:inset 0 0 18px #0003}
+.rankbar .group{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:clamp(15px,2.5vw,23px);font-weight:700}
+.rankbar strong{font-size:clamp(25px,4.5vw,43px);letter-spacing:.04em;color:var(--gold2)}
+.rankbar .divider{height:54px;width:1px;background:#47536b}
+.rankbar .score{color:#d5e1ff}
+.machine{border:2px solid #85714d;border-radius:25px;overflow:hidden;background:linear-gradient(140deg,#1a2940,#101a2d 45%,#0d1729);box-shadow:0 18px 45px #0005,inset 0 0 25px #ffffff08}
+.machine-head{padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #3a455d}
+.grade-wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.grade{font-family:serif;font-size:clamp(28px,5vw,44px);font-weight:700}
+.level{border:2px solid #806c4d;border-radius:12px;padding:8px 12px;color:#ffe4a5;font-size:clamp(16px,2.6vw,23px);font-weight:700}
+.average{font-size:clamp(15px,2.5vw,24px);color:#b6c2d8;white-space:nowrap}.average strong{color:#e5ebff;font-size:1.35em}
+.dots{height:37px;display:flex;justify-content:space-around;align-items:center;padding:0 18%;color:#a98bdc;font-size:23px;letter-spacing:5px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 20px 22px}
+.stat{border:2px solid #46516a;border-radius:14px;background:#0c1729;padding:12px 10px 10px;min-width:0;box-shadow:inset 0 0 14px #0004}
+.stat-top{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px;font-size:clamp(16px,2.5vw,24px);font-weight:800}
+.stat-value{white-space:nowrap;font-size:clamp(20px,3.3vw,34px)}
+.stat-value small{font-size:.55em;color:#aebbd2}
+.reel{height:clamp(105px,17vw,180px);border:2px solid #59617a;border-radius:12px;background:radial-gradient(ellipse,#303b58 0,#121b30 67%,#080f1d 100%);display:grid;place-items:center;position:relative;overflow:hidden;color:#e9e2ff;font-size:clamp(28px,5vw,48px);font-weight:900;text-shadow:0 0 18px #c4aaff;box-shadow:inset 0 0 30px #0009}
+.reel:before,.reel:after{content:"";position:absolute;top:40%;width:7px;height:28%;border:1px solid #77728f;background:#11182a}
+.reel:before{left:0}.reel:after{right:0}
+.reel.spinning{animation:flicker .09s linear infinite}
+@keyframes flicker{0%{filter:brightness(1.3);transform:translateY(-2px)}100%{filter:brightness(.8);transform:translateY(2px)}}
+.meter{height:6px;background:#41405a;border-radius:10px;margin-top:10px;overflow:hidden}
+.meter span{display:block;height:100%;width:10%;background:linear-gradient(90deg,#65a8e9,#b7dcff);border-radius:10px;transition:width .5s}
+.controls{border-top:1px solid #6e6048;background:#0d1729;display:grid;grid-template-columns:1fr minmax(190px,1.5fr) 1fr;align-items:center;gap:12px;padding:18px 5%}
+.controls .hint{text-align:center;font-size:clamp(14px,2.4vw,22px);font-weight:700}
+.spin{cursor:pointer;border:2px solid #ffcb79;border-radius:60px;padding:18px 12px;background:linear-gradient(#f65c48,#b50e2b 75%);color:white;font-size:clamp(20px,3vw,29px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 2px #6a1010;box-shadow:0 0 0 3px #7c2830,0 8px 22px #e33b4055,inset 0 2px 4px #fff8;transition:transform .1s,filter .2s}
+.spin:hover{filter:brightness(1.12)}.spin:active{transform:translateY(3px)}.spin:disabled{opacity:.65;cursor:wait}
+.turn{text-align:center;color:#aebbd2;font-size:19px;white-space:nowrap}.turn strong{font-size:38px;color:#ffe9b8}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.panel{border:2px solid #34425c;border-radius:20px;background:linear-gradient(145deg,#111e32,#0d182a);padding:18px 20px;min-width:0}
+.panel h2{font-size:clamp(20px,3vw,27px);margin:0 0 18px;color:#dce5f7}
+.record-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;font-size:21px;font-weight:700}
+.blocks{display:flex;gap:5px}.block{width:27px;height:17px;border-radius:5px;background:#303b57}.block.done{background:#7eb9f3;box-shadow:0 0 8px #79baff66}.block.current{outline:2px solid #9bcfff;outline-offset:2px}
+.wish{border-top:1px solid #45516b;margin-top:20px;padding-top:14px;display:flex;justify-content:space-between;font-size:20px}
+.deviation{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dev{background:#192a40;border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;color:#b7c4db;font-size:18px}
+.dev strong{color:#e8efff}
+.note{color:#9eabc2;font-size:13px;line-height:1.7;margin:16px 2px 0}
+dialog{border:1px solid #9c8454;border-radius:18px;background:#111d32;color:#eef1ff;max-width:min(90vw,520px);padding:24px;box-shadow:0 20px 60px #000b}
+dialog::backdrop{background:#020713bb}
+dialog h2{margin-top:0;color:#ffe3a0}
+dialog button{background:#273954;color:white;border:1px solid #64738f;border-radius:9px;padding:9px 18px;cursor:pointer}
+dialog label{display:inline-block;margin:5px 10px 5px 0}
+dialog select{width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;background:#1a2a43;color:#fff;border:1px solid #71809b;font-size:16px}
+.university-options{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 18px}
+.university-card{width:100%;text-align:left;background:linear-gradient(110deg,#1a2d49,#253b5d);border:1px solid #647b9e;border-radius:12px;padding:13px 15px;color:#edf4ff;font-size:17px;font-weight:800;cursor:pointer}
+.university-card small{display:block;color:#b5c7e2;font-size:12px;font-weight:500;margin-top:4px}
+.university-card.selected{border:2px solid #ffe18b;background:linear-gradient(110deg,#554421,#293b5c);box-shadow:0 0 18px #ffda6a55}
+body.jackpot .machine{animation:jackpotGlow .55s ease-in-out 3}
+body.jackpot .reel{border-color:#ffe68c;box-shadow:0 0 24px #ffda65,inset 0 0 35px #ffdc7777}
+body.rainbow .machine{animation:rainbowGlow .7s linear 4}
+body.rainbow .reel{border-color:#fff;box-shadow:0 0 30px #fff,inset 0 0 45px #a8f7ff}
+@keyframes jackpotGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8) saturate(1.7)}}
+@keyframes rainbowGlow{0%{filter:hue-rotate(0deg) brightness(1.3)}100%{filter:hue-rotate(360deg) brightness(1.8)}}
+.celebration{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti{position:absolute;top:-30px;width:10px;height:18px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg);opacity:.1}}
+.reward-banner{position:fixed;z-index:21;left:50%;top:22%;transform:translate(-50%,-20px) scale(.7);opacity:0;pointer-events:none;border:3px solid #fff0a8;border-radius:20px;padding:18px 28px;background:linear-gradient(135deg,#fff0a0,#f5a623,#bd1737);color:white;font-size:clamp(28px,7vw,54px);font-weight:1000;text-shadow:0 3px 8px #7d1c28;box-shadow:0 0 45px #ffcf4d;white-space:nowrap}
+.side-flash{position:fixed;inset:0;z-index:22;pointer-events:none;display:none;align-items:center;justify-content:center;overflow:hidden;background:#050914b8}
+.side-flash.show{display:flex}
+.flash-line{position:absolute;right:0;top:50%;height:8px;width:0;transform:translateY(-50%);background:linear-gradient(90deg,#fff8c8,#ffd447,#fff);box-shadow:0 0 18px 7px #ffc83d,0 0 55px 18px #ffb52b}
+.side-flash.show .flash-line{animation:lineSweep .72s cubic-bezier(.15,.8,.25,1) forwards}
+.side-message{position:relative;z-index:2;opacity:0;color:#ffe36e;font-size:clamp(54px,15vw,116px);font-weight:1000;letter-spacing:.14em;font-style:italic;-webkit-text-stroke:2px #fff4b0;text-shadow:0 0 8px #ffcf35,0 0 24px #ff9d00,4px 5px 0 #74420a;transform:skewX(-12deg) scale(.7)}
+.side-flash.show .side-message{animation:goldWrite .85s .42s cubic-bezier(.2,.8,.2,1) forwards}
+.side-flash.rainbow .flash-line{background:linear-gradient(90deg,#ff4b4b,#ffbd4a,#fff45a,#56e88a,#4fcaff,#a56aff,#ff65c8);box-shadow:0 0 22px 8px #b77cff,0 0 60px 20px #4fcaff}
+.side-flash.rainbow .side-message{background:linear-gradient(90deg,#ff5555,#ffbd4a,#fff45a,#56e88a,#4fcaff,#a56aff);background-clip:text;color:transparent;-webkit-text-stroke:2px white;text-shadow:0 0 18px #fff}
+@keyframes lineSweep{0%{width:0;right:0;opacity:0}15%{opacity:1}65%{width:100%;right:0}100%{width:100%;right:0;opacity:.15}}
+@keyframes goldWrite{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:skewX(-12deg) scale(.7)}55%{opacity:1;clip-path:inset(0 0 0 0);transform:skewX(-12deg) scale(1.12)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:skewX(-12deg) scale(1)}}
+.reward-banner.show{animation:bannerPop 1.5s ease forwards}
+@keyframes bannerPop{0%{opacity:0;transform:translate(-50%,-20px) scale(.5)}18%,75%{opacity:1;transform:translate(-50%,0) scale(1.05)}100%{opacity:0;transform:translate(-50%,-15px) scale(.9)}}
+
+.restart-area{display:flex;justify-content:center;margin:28px 0 12px}
+#restartBottom{border:1px solid #d7b76e;border-radius:12px;padding:13px 30px;background:linear-gradient(135deg,#263650,#111d32);color:#ffe29a;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 5px 18px #0005}
+#restartBottom:hover{filter:brightness(1.2)}
+.choice-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 16px}
+.choice-stat{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 10px;border:1px solid #53617a;border-radius:9px;background:#14243b;font-weight:700}
+.choice-stat strong{color:#ffe29a;font-size:20px;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.restart-area{display:flex;justify-content:center;margin:28px 0 12px}
+#restartBottom{border:1px solid #d7b76e;border-radius:12px;padding:13px 30px;background:linear-gradient(135deg,#263650,#111d32);color:#ffe29a;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 5px 18px #0005}
+#restartBottom:hover{filter:brightness(1.2)}
+.choice-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.subject-options{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:12px}
+.subject-options label{background:#1b2b43;border-radius:8px;padding:8px}
+#saveChoice{margin-top:10px;background:linear-gradient(#e9bd67,#a77b32);color:#1b1720;font-weight:800}
+@media(max-width:650px){
+ header{height:62px;padding:0 10px}.logo{width:42px;height:42px}
+ main{padding:18px 9px 35px}.rankbar{padding:12px;gap:8px}.rankbar .divider{height:42px}
+ .machine-head{padding:13px 14px}.stats{gap:8px;padding:0 9px 14px}
+ .stat{padding:9px 7px}.stat-top{font-size:clamp(13px,3vw,18px)}
+ .reel{height:105px}.controls{padding:14px 8px;grid-template-columns:.8fr 1.5fr .6fr;gap:6px}
+ .controls .hint{font-size:12px}.spin{font-size:19px;padding:16px 5px}.turn{font-size:13px}.turn strong{font-size:27px}
+ .below{grid-template-columns:1fr;gap:14px}.panel{padding:15px}
+ .record-row{font-size:18px}.block{width:clamp(17px,5vw,27px)}
+}
+@media(max-width:390px){.average{font-size:12px}.level{padding:6px 8px}.grade{font-size:27px}.dots{height:25px}.stat-value{font-size:18px}.reel{height:90px}}
+
+/* 高校2年の志望選択画面 */
+.choice-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:22px max(5.8vw,18px) 28px;border:0;border-radius:0;background:radial-gradient(ellipse at 55% 12%,#1b2a48 0,#0b1529 58%,#080f1d 100%);color:#eef1ff;overflow:auto;}
+.choice-screen::backdrop{background:#081120;}
+.choice-page-head{max-width:1100px;margin:0 auto 24px;}
+.choice-kicker{color:#e5cc91;font-size:25px;font-weight:800;letter-spacing:.04em;}
+.choice-page-head h1{font-family:serif;font-size:clamp(48px,7vw,82px);line-height:1.1;margin:10px 0 0;font-weight:700;}
+.choice-rankbar{max-width:1100px;margin:0 auto 22px;border:2px solid #756448;border-radius:15px;background:linear-gradient(110deg,#1a2940,#111b30);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(16px,2.5vw,25px);font-weight:700;}
+.choice-rankbar strong{font-size:1.65em;color:#ffe29a;letter-spacing:.04em;margin:0 5px;}
+.choice-rankbar>div:last-child strong{color:#d5e1ff;}
+.choice-rank-divider{height:54px;width:1px;background:#47536b;flex:none;}
+.choice-main-card,.choice-info-card{border:2px solid #34445f;border-radius:20px;background:linear-gradient(145deg,#111e32,#0d182a);}
+.choice-main-card{max-width:1100px;margin:0 auto;padding:26px 28px 28px;}
+.choice-main-card h2,.choice-info-card h2{font-size:clamp(23px,3vw,32px);margin:0 0 24px;color:#e4eafa;}
+.choice-main-card p{font-size:clamp(18px,2.7vw,28px);color:#c7d0e1;margin:0 0 24px;}
+.track-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.track-card{min-height:138px;text-align:left;border:2px solid #536785;border-radius:15px;background:linear-gradient(130deg,#20334f,#17243b);color:#eef3ff;padding:16px 18px;cursor:pointer;}
+.track-card b{display:block;font-size:clamp(22px,3vw,30px);margin-bottom:12px;}
+.track-card span{display:block;color:#b6c4dc;font-size:clamp(16px,2.3vw,24px);}
+.track-card.selected{border-color:#ffe29a;background:linear-gradient(130deg,#3b3a43,#23344d);box-shadow:0 0 0 2px #ffe29a33;}
+.track-submit{display:block;width:min(520px,90%);margin:28px auto 0;padding:19px 18px;border:2px solid #56516e;border-radius:60px;background:#302d49;color:#f0d8e5;font-size:clamp(20px,2.8vw,30px);font-weight:800;cursor:pointer;}
+.track-submit:disabled{opacity:.55;cursor:not-allowed;}
+.choice-lower{max-width:1100px;margin:22px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start;}
+.choice-info-card{padding:20px;min-width:0;}
+.choice-info-card h2{margin-bottom:20px;}
+.choice-record-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0;font-size:clamp(18px,2.4vw,25px);}
+.choice-blocks{display:flex;gap:7px;align-items:center;}
+.choice-blocks i{display:block;width:clamp(17px,2.4vw,27px);height:17px;border-radius:5px;background:#303b57;}
+.choice-blocks i.done:nth-child(3n+1){background:#f2767b;}.choice-blocks i.done:nth-child(3n+2){background:#f2767b;}.choice-blocks i.done:nth-child(3n){background:#63d5ac;}
+.choice-blocks i.current{outline:2px solid #9bcfff;outline-offset:2px;background:#243c5b;}#choiceSenior i.done{background:#58a9ee;box-shadow:0 0 8px #79baff66;}
+.choice-wish{border-top:1px solid #45516b;margin-top:22px;padding-top:15px;display:flex;justify-content:space-between;font-size:clamp(18px,2.4vw,25px);}
+.choice-status{display:grid;grid-template-columns:1fr;gap:9px;}
+.choice-status-row{display:flex;justify-content:space-between;color:#aebbd2;font-size:clamp(18px,2.4vw,25px);}
+.choice-status-row strong{color:#ffe29a;font-size:1.15em;}
+@media(max-width:650px){.choice-screen{padding:18px 14px 24px}.choice-page-head{margin-bottom:17px}.choice-kicker{font-size:19px}.choice-page-head h1{font-size:50px}.choice-rankbar{padding:10px 12px;flex-wrap:wrap;font-size:14px}.choice-rank-divider{height:35px}.choice-main-card{padding:20px 15px}.choice-main-card h2,.choice-info-card h2{font-size:22px;margin-bottom:17px}.choice-main-card p{font-size:17px}.track-options{gap:7px}.track-card{min-height:105px;padding:10px 9px}.track-card b{font-size:19px;margin-bottom:9px}.track-card span{font-size:13px}.track-submit{padding:15px 10px;margin-top:20px}.choice-lower{grid-template-columns:1fr;gap:13px}.choice-info-card{padding:16px}.choice-record-row,.choice-wish,.choice-status-row{font-size:18px}}
+
+
+/* 共通テスト・受験結果画面 */
+body.results-mode .machine,body.results-mode .below,body.results-mode .note,body.results-mode #restartBottom{display:none!important}
+#finalScreen{display:none;margin-top:22px}
+.result-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 20px}
+.result-kicker{color:#d8c18d;font-size:clamp(18px,3vw,26px);font-weight:800}
+.result-title{font-family:serif;font-size:clamp(48px,8vw,82px);font-weight:800;line-height:1.15;margin:0}
+.result-track{border:1px solid #9b8056;border-radius:12px;padding:10px 14px;color:#ffe5aa;font-weight:800;white-space:nowrap}
+.result-panel{border:2px solid #34425c;border-radius:20px;background:linear-gradient(145deg,#111e32,#0d182a);padding:20px;margin:18px 0}
+.result-panel h2{margin:0 0 18px;font-size:clamp(22px,3vw,30px)}
+.subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.subject-score{border:2px solid #60718c;border-radius:14px;padding:14px 18px;background:linear-gradient(110deg,#1a2940,#101a2d)}
+.subject-score.low{border-color:#a56d59;background:linear-gradient(110deg,#382b30,#101a2d)}
+.subject-score .name{font-size:clamp(17px,2.5vw,24px);font-weight:800;color:#dce5f7}
+.subject-score .points{font-size:clamp(30px,4vw,42px);font-weight:900;color:#edf2ff}
+.subject-score.low .points{color:#ffc0a6}
+.subject-score small{font-size:.58em;color:#aebbd2;font-weight:500}
+.total-score{margin-top:18px;border:2px solid #8b7653;border-radius:16px;padding:22px 26px;background:radial-gradient(ellipse at 30% 20%,#243653,#111d32 70%)}
+.total-label{color:#e8d19b;font-weight:800;font-size:clamp(18px,2.7vw,25px)}
+.total-number{font-size:clamp(70px,12vw,120px);font-weight:1000;line-height:1.15;color:#ffdc83;letter-spacing:-.04em}
+.total-number small{font-size:.28em;color:#d9dff0;letter-spacing:0}
+.exam-note{color:#aebbd2;font-size:18px;margin-top:12px}
+.university-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.university-result{min-width:0;text-align:left;border:2px solid #53617a;border-radius:14px;padding:16px;background:linear-gradient(120deg,#1a2b45,#17243a);color:#eef1ff;cursor:pointer;display:flex;flex-direction:column;gap:12px}
+.university-result.selected{border-color:#f4cf7c;box-shadow:0 0 0 2px #f4cf7c55;background:linear-gradient(120deg,#34334a,#202d49)}
+.university-result .rank-label{color:#aebbd2;font-size:16px}
+.university-result .school-name{font-size:clamp(17px,2.2vw,22px);font-weight:900;line-height:1.5;overflow-wrap:anywhere}
+.university-result .outcome{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900}
+.pass-tag{background:#58413c;color:#ffdc83;padding:5px 10px;border-radius:7px}
+.fail-tag{background:#34364d;color:#d3d8e8;padding:5px 10px;border-radius:7px}
+.choice-area{background:linear-gradient(135deg,#211f3a,#171d34);border:2px solid #454363;border-radius:16px;padding:18px;margin-top:18px}
+.choice-area h3{font-size:clamp(21px,3vw,27px);margin:0 0 8px}
+.choice-area p{color:#b7c4db;margin:0 0 18px}
+.choice-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.choice-buttons button{border:2px solid #59617d;border-radius:14px;padding:16px 8px;background:linear-gradient(#292b49,#171d34);color:#f1efff;font-size:clamp(16px,2.5vw,24px);font-weight:900;cursor:pointer}
+.choice-buttons button:first-child{border-color:#e4c17a;background:linear-gradient(#4b3944,#382d40);color:#ffe5ad}
+.choice-buttons button:disabled{opacity:.45;cursor:not-allowed}
+#resultAction{margin-top:16px;padding:14px;border-radius:10px;background:#18283e;color:#dce6fa;line-height:1.7;display:none}
+.result-main-button{display:block;margin:24px auto 4px;min-width:min(520px,90%);border:2px solid #ffe29a;border-radius:60px;padding:18px 20px;background:linear-gradient(#ff7254,#b30e2b 80%);color:white;font-size:clamp(20px,3vw,28px);font-weight:1000;box-shadow:0 0 24px #e33b4055;cursor:pointer}
+@media(max-width:650px){.subject-grid{gap:8px}.subject-score{padding:11px}.result-panel{padding:14px}.university-grid{grid-template-columns:1fr}.university-result{padding:13px}.choice-buttons{grid-template-columns:1fr}.result-heading{align-items:flex-start;flex-direction:column}.result-track{align-self:flex-end}}
+
+
+#subjectPicker{display:none;margin-top:26px}
+#subjectPicker .subject-group{margin:20px 0}
+#subjectPicker .subject-group h3{font-size:clamp(19px,2.6vw,25px);margin:0 0 14px;color:#dce6f8}
+#subjectPicker .subject-group h3 span{color:#aebbd2;font-weight:700;margin-left:10px}
+#subjectPicker .subject-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#subjectPicker .subject-choice{border:2px solid #536887;border-radius:13px;padding:16px 18px;background:linear-gradient(120deg,#1c2d48,#17243a);color:#edf2ff;text-align:left;font-size:clamp(17px,2.5vw,25px);font-weight:850;cursor:pointer}
+#subjectPicker .subject-choice.selected{border-color:#f0c979;background:linear-gradient(120deg,#34334a,#202d49);box-shadow:0 0 0 2px #f0c97944}
+#subjectPicker .subject-choice:disabled{opacity:.38;cursor:not-allowed}
+#subjectPicker .subject-help{color:#aebbd2;font-size:14px;margin:8px 0 0}
+body.results-mode #restartBottom{display:inline-block!important}
+@media(max-width:650px){#subjectPicker .subject-choice-grid{gap:8px}#subjectPicker .subject-choice{padding:12px 9px}}
+
+
+/* iPad Air 11インチ横向き（およそ1180×820 CSS px）向け */
+@media screen and (orientation:landscape) and (min-width:700px) and (max-height:950px){
+  html,body{min-height:100%;width:100%}
+  body{overflow-x:hidden}
+  header{height:58px;padding:0 22px}
+  main{width:100%;max-width:1440px;padding:16px 24px 28px}
+  .rankbar{padding:10px 18px;margin-bottom:14px}
+  .rankbar .divider{height:40px}
+  .machine{border-radius:20px}
+  .machine-head{padding:10px 18px}
+  .grade{font-size:34px}
+  .dots{height:24px}
+  .stats{gap:10px;padding:0 16px 14px}
+  .stat{padding:9px}
+  .reel{height:clamp(88px,13vh,120px)}
+  .controls{padding:12px 4%;gap:10px}
+  .spin{padding:13px 10px}
+  .below{grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .panel{padding:14px 16px}
+  .record-row{margin:9px 0;font-size:18px}
+  .dev{font-size:16px;padding:6px 9px}
+  .choice-screen{padding:12px 34px 18px}
+  .choice-page-head{max-width:1320px;margin-bottom:12px}
+  .choice-kicker{font-size:19px}
+  .choice-page-head h1{font-size:clamp(42px,5.4vw,64px);margin-top:4px}
+  .choice-rankbar{max-width:1320px;margin-bottom:12px;padding:8px 16px;font-size:clamp(15px,1.8vw,21px)}
+  .choice-rank-divider{height:38px}
+  .choice-main-card{max-width:1320px;padding:17px 22px 18px}
+  .choice-main-card h2{font-size:24px;margin-bottom:12px}
+  .choice-main-card p{font-size:19px;margin-bottom:14px}
+  .track-options{gap:12px}
+  .track-card{min-height:90px;padding:12px 16px}
+  .track-card b{font-size:23px;margin-bottom:5px}
+  .track-card span{font-size:17px}
+  #subjectPicker{margin-top:12px}
+  #subjectPicker .subject-group{margin:10px 0}
+  #subjectPicker .subject-group h3{font-size:18px;margin-bottom:8px}
+  #subjectPicker .subject-choice-grid{gap:10px}
+  #subjectPicker .subject-choice{padding:10px 14px;font-size:19px}
+  #subjectPicker .subject-help{font-size:12px;margin-top:5px}
+  .track-submit{margin-top:12px;padding:13px 16px;font-size:21px}
+  .choice-lower{max-width:1320px;margin-top:12px;gap:14px}
+  .choice-info-card{padding:14px 16px}
+  .choice-info-card h2{font-size:21px;margin-bottom:12px}
+  .choice-record-row{font-size:18px;margin:10px 0}
+  .choice-status-row{font-size:18px}
+  #finalScreen{margin-top:12px}
+  .result-heading{margin-bottom:12px}
+  .result-title{font-size:58px}
+  .result-panel{padding:16px;margin:12px 0}
+  .result-panel h2{font-size:23px;margin-bottom:12px}
+  .subject-grid{gap:9px}
+  .subject-score{padding:10px 14px}
+  .subject-score .points{font-size:32px}
+  .total-score{padding:14px 20px;margin-top:12px}
+  .total-number{font-size:78px}
+  .university-grid{gap:9px}
+  .university-result{padding:12px;gap:8px}
+  .choice-area{padding:14px;margin-top:12px}
+  .choice-buttons{gap:9px}
+  .choice-buttons button{padding:12px 8px}
+  .result-main-button{margin:14px auto 2px;padding:13px 18px}
+  .restart-area{margin:16px 0 8px}
+}
+/* 横向きでも狭い画面ではカードを詰めすぎない */
+@media screen and (orientation:landscape) and (min-width:700px) and (max-width:900px){
+  main{padding-left:14px;padding-right:14px}
+  .choice-screen{padding-left:18px;padding-right:18px}
+  .choice-main-card{padding:14px}
+  .track-card{padding:10px}
+  .track-card b{font-size:20px}
+  .track-card span{font-size:15px}
+  #subjectPicker .subject-choice{padding:9px;font-size:17px}
+}
+
+
+/* iPad Air 11インチ横向き：中央に約640px幅のゲーム画面を配置 */
+@media screen and (orientation:landscape) and (min-width:700px){
+  html,body{width:100%;min-height:100%;overflow-x:hidden}
+  header{
+    height:58px;
+    padding-left:max(14px,calc((100% - 640px)/2));
+    padding-right:max(14px,calc((100% - 640px)/2));
+    gap:12px;
+  }
+  .brand{font-size:18px;gap:10px;white-space:nowrap}
+  .logo{width:36px;height:36px;border-radius:10px;font-size:20px}
+  .header-actions{font-size:15px;gap:16px;white-space:nowrap}
+  main{
+    width:100%;
+    max-width:640px!important;
+    box-sizing:border-box;
+    margin:0 auto;
+    padding:16px 12px 36px;
+  }
+  .rankbar{padding:10px 12px;gap:8px;margin-bottom:14px}
+  .rankbar .group{gap:7px;font-size:clamp(12px,1.35vw,17px)}
+  .rankbar strong{font-size:clamp(20px,2.3vw,30px)}
+  .rankbar .divider{height:38px;flex:0 0 1px}
+  .machine{width:100%;margin:0 auto}
+  .machine-head{padding:10px 14px}
+  .grade{font-size:clamp(25px,3vw,34px)}
+  .average{font-size:14px}
+  .stats{gap:8px;padding:0 12px 12px}
+  .stat{padding:8px}
+  .stat-top{font-size:14px}
+  .reel{height:clamp(82px,12vh,112px)}
+  .controls{padding:10px 12px;gap:8px}
+  .hint{font-size:13px}
+  .spin{padding:12px 8px;font-size:18px}
+  .turn{font-size:15px}
+  .below{grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .panel{padding:12px}
+  .panel h2{font-size:17px;margin-bottom:10px}
+  .record-row{font-size:14px;margin:8px 0}
+  .dev{font-size:12px;padding:5px 7px}
+  .choice-screen{padding:12px 0 18px}
+  .choice-page-head,.choice-rankbar,.choice-main-card,.choice-lower{max-width:100%!important}
+  .choice-page-head h1{font-size:clamp(40px,5vw,54px)}
+  .choice-main-card{padding:14px}
+  .choice-main-card h2{font-size:21px}
+  .choice-main-card p{font-size:16px}
+  .track-options{gap:8px}
+  .track-card{padding:10px;min-height:76px}
+  .track-card b{font-size:18px}
+  .track-card span{font-size:13px}
+  #subjectPicker{margin-top:10px}
+  #subjectPicker .subject-group{margin:10px 0}
+  #subjectPicker .subject-group h3{font-size:16px;margin-bottom:7px}
+  #subjectPicker .subject-choice-grid{gap:8px}
+  #subjectPicker .subject-choice{font-size:16px;padding:9px 10px}
+  .track-submit{font-size:18px;padding:11px}
+  .choice-lower{gap:10px;margin-top:10px}
+  .choice-info-card{padding:11px}
+  #finalScreen{margin-top:10px}
+  .result-heading{margin-bottom:10px}
+  .result-title{font-size:50px}
+  .result-panel{padding:12px;margin:10px 0}
+  .result-panel h2{font-size:19px;margin-bottom:10px}
+  .subject-grid{gap:8px}
+  .subject-score{padding:9px 11px}
+  .subject-score .name{font-size:15px}
+  .subject-score .points{font-size:27px}
+  .total-score{padding:12px 15px;margin-top:10px}
+  .total-number{font-size:68px}
+  .university-grid{gap:8px}
+  .university-result{padding:10px;gap:7px}
+  .university-result .rank-label{font-size:12px}
+  .university-result .school-name{font-size:15px}
+  .choice-area{padding:12px;margin-top:10px}
+  .choice-buttons{gap:7px}
+  .choice-buttons button{font-size:15px;padding:11px 5px}
+  .result-main-button{font-size:19px;padding:12px;margin:12px auto 2px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⠿</div><span>大学受験スロット</span></div>
+  <div class="header-actions">
+    <button id="howBtn">遊び方</button>
+    <button id="soundBtn">効果音 <span class="sound" id="soundState">ON</span></button>
+  </div>
+</header>
+<div class="celebration" id="celebration"></div>
+<div class="side-flash" id="sideFlash" aria-hidden="true">
+  <div class="flash-line"></div>
+  <div class="side-message" id="sideMessage">GOLD</div>
+</div>
+<div class="reward-banner" id="rewardBanner">✨ GREAT BONUS! ✨</div>
+<main>
+  <section class="rankbar">
+    <div class="group"><span>全国受験生50万人中</span><strong id="rank">221,888</strong><span>位</span></div>
+    <div class="divider"></div>
+    <div class="group"><span>現在の偏差値</span><strong class="score" id="deviation">51.4</strong></div>
+  </section>
+
+  <section class="machine">
+    <div class="machine-head">
+      <div class="grade-wrap"><div class="grade" id="grade">小学1年</div><div class="level" id="level">小学生</div></div>
+      <div class="average">学力の平均 <strong id="average">9</strong> /100</div>
+    </div>
+    <div class="dots">•••　　　　　　　　　•••</div>
+    <div class="stats" id="stats"></div>
+    <div class="controls">
+      <div class="hint">1回で1年進む</div>
+      <div class="spin-wrap">
+        <button class="spin" id="spinBtn">1年を回す</button>
+        <button class="speed" id="speedBtn" type="button">演出速度 1x</button>
+      </div>
+      <div class="turn"><strong id="turn">01</strong> /12</div>
+    </div>
+  </section>
+
+  <section class="below">
+    <div class="panel">
+      <h2>学習の記録</h2>
+      <div class="record-row"><span>小学校</span><div class="blocks" id="elem"> </div></div>
+      <div class="record-row"><span>中学校</span><div class="blocks" id="junior"></div></div>
+      <div class="record-row"><span>高校</span><div class="blocks" id="senior"></div></div>
+      <div class="wish"><span>志望</span><strong id="wish">高2で選択</strong></div>
+    </div>
+    <div class="panel">
+      <h2>学年別の偏差値</h2>
+      <div class="deviation" id="devList"></div>
+    </div>
+  </section>
+  <p class="note">※これは学年の進行と能力値の変化を楽しむデモゲームです。表示される順位・偏差値はゲーム内の演出用データで、実際の受験結果を予測するものではありません。</p>
+
+<section id="finalScreen" aria-live="polite">
+ <div class="result-heading">
+  <div><div class="result-kicker">現役</div><h1 class="result-title">受験結果</h1></div>
+  <div class="result-track" id="resultTrack">文系志望</div>
+ </div>
+ <section class="rankbar">
+  <div class="group"><span>全国受験生50万人中</span><strong id="finalRank">—</strong><span>位</span></div>
+  <div class="divider"></div>
+  <div class="group"><span>共通テスト偏差値</span><strong class="score" id="examDeviation">—</strong></div>
+ </section>
+ <section class="result-panel">
+  <h2>科目別の得点</h2><div class="subject-grid" id="subjectScores"></div>
+  <div class="total-score"><div class="total-label">共通テスト 総合得点</div>
+   <div class="total-number"><span id="totalScore">—</span><small> / 1,000点</small></div>
+   <div class="exam-note" id="examMood">本番の調子　—</div>
+  </div>
+ </section>
+ <section class="result-panel">
+  <h2>大学の合否</h2>
+  <p style="color:#aebbd2;font-size:18px;margin-top:-6px">合否はゲーム内の判定です。大学を選択すると進路を決定できます。</p>
+  <div class="university-grid" id="universityResults"></div>
+  <div class="choice-area">
+   <h3 id="choiceTitle">浪人して再挑戦できます</h3>
+   <p id="choiceDescription">進学先を確保したまま再受験するなら、仮面浪人を選べます。</p>
+   <div class="choice-buttons">
+    <button type="button" id="prepButton">予備校</button>
+    <button type="button" id="roninButton">仮面浪人</button>
+    <button type="button" id="advanceButton">進学する</button>
+   </div>
+   <div id="resultAction"></div>
+  </div>
+  <button type="button" class="result-main-button" id="resultMainButton">進学先を決定する</button>
+ </section>
+</section>
+
+  <div class="restart-area"><button id="restartBottom" type="button">↻ 最初からやりなおす</button></div>
+</main>
+
+<dialog id="howDialog">
+  <h2>遊び方</h2>
+  <p>「1年を回す」を押すとスロットが回転し、1年分の成長がランダムに決まります。</p>
+  <p>6つの能力値は0〜100の範囲で変化します。12回進めると高校3年生になり、最終結果が表示されます。</p>
+  <button id="closeHow">閉じる</button>
+</dialog>
+<dialog id="choiceDialog" class="choice-screen">
+  <div class="choice-page-head">
+    <div class="choice-kicker" id="choiceGrade">高校2年</div>
+    <h1>志望を決める</h1>
+  </div>
+  <div class="choice-rankbar">
+    <div>全国受験生50万人中 <strong id="choiceRank">459,834</strong> 位</div>
+    <div class="choice-rank-divider"></div>
+    <div>現在の偏差値 <strong id="choiceDeviation">36.0</strong></div>
+  </div>
+  <section class="choice-main-card">
+    <h2>志望と受験科目を選ぶ</h2>
+    <p>国語・英語・数学2科目・情報は共通です。</p>
+    <div class="track-options" id="trackOptions">
+      <button type="button" class="track-card" data-track="理系"><b>理系</b><span>理系学部を判定</span></button>
+      <button type="button" class="track-card" data-track="文系"><b>文系</b><span>文系学部を判定</span></button>
+      <button type="button" class="track-card" data-track="医学部"><b>医学部</b><span>医学部を中心に判定</span></button>
+    </div>
+
+    <div id="subjectPicker">
+      <div class="subject-group">
+        <h3>理科 <span id="scienceCount">0/1科目</span></h3>
+        <div class="subject-choice-grid" id="scienceChoices">
+          <button type="button" class="subject-choice" data-subject="物理">物理</button>
+          <button type="button" class="subject-choice" data-subject="化学">化学</button>
+          <button type="button" class="subject-choice" data-subject="生物">生物</button>
+        </div>
+      </div>
+      <div class="subject-group">
+        <h3>地歴 <span id="historyCount">0/2科目</span></h3>
+        <div class="subject-choice-grid" id="historyChoices">
+          <button type="button" class="subject-choice" data-subject="日本史">日本史</button>
+          <button type="button" class="subject-choice" data-subject="世界史">世界史</button>
+          <button type="button" class="subject-choice" data-subject="地理">地理</button>
+        </div>
+      </div>
+      <p class="subject-help">理科から1科目、地歴から2科目を選択してください。</p>
+    </div>
+    <button id="saveChoice" class="track-submit" type="button" disabled>志望と科目を決める</button>
+  </section>
+  <div class="choice-lower">
+    <section class="choice-info-card">
+      <h2>学習の記録</h2>
+      <div class="choice-record-row"><b>小学校</b><div class="choice-blocks" id="choiceElem"></div></div>
+      <div class="choice-record-row"><b>中学校</b><div class="choice-blocks" id="choiceJunior"></div></div>
+      <div class="choice-record-row"><b>高校</b><div class="choice-blocks" id="choiceSenior"></div></div>
+      <div class="choice-wish"><span>志望</span><strong id="choiceWish">高2で選択</strong></div>
+    </section>
+    <section class="choice-info-card">
+      <h2>現在のステータス</h2>
+      <div class="choice-status" id="choiceStatus"></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="resultDialog">
+  <h2>大学受験シミュレーション結果</h2>
+  <p id="resultText"></p>
+  <h3>最終偏差値からの大学候補</h3>
+  <ol id="finalUniversities"></ol>
+  <button id="resetBtn">最初からもう一度</button>
+</dialog>
+<script>
+const names=["読解力","計算力","理解力","記憶力","体力","精神"];
+const symbols=["＋","★","◆","●","▲","✦","７","◎"];
+const grades=["小学1年","小学2年","小学3年","小学4年","小学5年","小学6年","中学1年","中学2年","中学3年","高校1年","高校2年","高校3年"];
+const shortGrades=["小1","小2","小3","小4","小5","小6","中1","中2","中3","高1","高2","高3"];
+let year=0, soundOn=true, busy=false, speed=1;
+function randomStartValues(){return Array.from({length:6},()=>Math.floor(Math.random()*31));}
+let values=randomStartValues();
+let deviations=Array(12).fill(null);
+let chosenUniversity="", chosenSubjects=[], selectedUniversity="", chosenTrack="", selectedExamSubjects=[];
+let audioCtx=null;
+
+const statsEl=document.getElementById("stats");
+names.forEach((name,i)=>{
+ const card=document.createElement("div");card.className="stat";
+ card.innerHTML=`<div class="stat-top"><span>${name}</span><span class="stat-value"><b id="v${i}">${values[i]}</b><small>/100</small></span></div><div class="reel" id="r${i}">—</div><div class="meter"><span id="m${i}"></span></div>`;
+ statsEl.appendChild(card);
+});
+const devList=document.getElementById("devList");
+shortGrades.forEach((g,i)=>{
+ const d=document.createElement("div");d.className="dev";d.innerHTML=`<span>${g}</span><strong id="d${i}">—</strong>`;devList.appendChild(d);
+});
+function average(){return Math.round(values.reduce((a,b)=>a+b,0)/6)}
+function calcDev(){return Math.max(30,Math.min(75,Math.round((average()*0.42+35)*10)/10))}
+function universityCandidates(dev){
+ if(dev>=68)return ["東京大学","京都大学","一橋大学"];
+ if(dev>=64)return ["京都大学","東京科学大学","大阪大学"];
+ if(dev>=60)return ["大阪大学","東北大学","名古屋大学"];
+ if(dev>=56)return ["名古屋大学","九州大学","北海道大学"];
+ return ["筑波大学","横浜国立大学","千葉大学"];
+}
+function update(){
+ document.getElementById("grade").textContent=grades[year];
+ document.getElementById("level").textContent=year<6?"小学生":year<9?"中学生":"高校生";
+ document.getElementById("average").textContent=average();
+ document.getElementById("deviation").textContent=calcDev().toFixed(1);
+ document.getElementById("rank").textContent=Math.max(1,Math.round(500000*Math.pow(1-average()/115,2))).toLocaleString("ja-JP");
+ document.getElementById("turn").textContent=String(year+1).padStart(2,"0");
+ values.forEach((v,i)=>{document.getElementById("v"+i).textContent=v;document.getElementById("m"+i).style.width=v+"%";});
+ document.getElementById("wish").textContent=chosenUniversity || (year>=10?"選択済み":"高2で選択");
+ document.getElementById("spinBtn").textContent=year===12?"最初から遊ぶ":"1年を回す";
+ updateRecords();
+}
+function updateRecords(){
+ [["elem",0,6],["junior",6,9],["senior",9,12]].forEach(([id,start,end])=>{
+ const el=document.getElementById(id);el.innerHTML="";
+ for(let i=start;i<end;i++){let b=document.createElement("span");b.className="block"+(i<year?" done":i===year?" current":"");el.appendChild(b)}
+ });
+ deviations.forEach((v,i)=>{document.getElementById("d"+i).textContent=v===null?"—":v.toFixed(1)});
+}
+function beep(freq=440,duration=.08){
+ if(!soundOn)return;
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=freq;o.type="sine";g.gain.setValueAtTime(.045,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}
+}
+
+function updateSubjectPicker(){
+ const science=["物理","化学","生物"], history=["日本史","世界史","地理"];
+ document.getElementById("subjectPicker").style.display=chosenTrack?"block":"none";
+ const ns=selectedExamSubjects.filter(x=>science.includes(x)).length;
+ const nh=selectedExamSubjects.filter(x=>history.includes(x)).length;
+ document.getElementById("scienceCount").textContent=`${ns}/1科目`;
+ document.getElementById("historyCount").textContent=`${nh}/2科目`;
+ document.querySelectorAll("#subjectPicker .subject-choice").forEach(b=>{
+  const group=science.includes(b.dataset.subject)?science:history;
+  const count=science.includes(b.dataset.subject)?ns:nh;
+  const selected=selectedExamSubjects.includes(b.dataset.subject);
+  b.classList.toggle("selected",selected);
+  b.disabled=!selected && count >= (science.includes(b.dataset.subject)?1:2);
+  b.setAttribute("aria-pressed",String(selected));
+ });
+ document.getElementById("saveChoice").disabled=!(chosenTrack && ns===1 && nh===2);
+}
+function setupSubjectPicker(){
+ document.querySelectorAll("#subjectPicker .subject-choice").forEach(b=>{
+  b.addEventListener("click",()=>{
+   const name=b.dataset.subject;
+   selectedExamSubjects=selectedExamSubjects.includes(name)?selectedExamSubjects.filter(x=>x!==name):[...selectedExamSubjects,name];
+   updateSubjectPicker();
+  });
+ });
+}
+
+function showUniversityChoice(){
+  const dialog=document.getElementById("choiceDialog");
+  document.getElementById("choiceRank").textContent=document.getElementById("rank").textContent;
+  document.getElementById("choiceDeviation").textContent=calcDev().toFixed(1);
+  document.getElementById("choiceGrade").textContent=grades[year];
+  document.getElementById("choiceWish").textContent=chosenTrack||"高2で選択";
+  const status=document.getElementById("choiceStatus");status.innerHTML="";
+  names.forEach((name,i)=>{const row=document.createElement("div");row.className="choice-status-row";row.innerHTML=`<span>${name}</span><strong>${values[i]}</strong>`;status.appendChild(row)});
+  [["choiceElem",0,6],["choiceJunior",6,9],["choiceSenior",9,12]].forEach(([id,a,b])=>{
+    const el=document.getElementById(id);el.innerHTML="";
+    for(let i=a;i<b;i++){const block=document.createElement("i");if(i<year)block.className="done";else if(i===year)block.className="current";el.appendChild(block)}
+  });
+  document.querySelectorAll(".track-card").forEach(card=>{
+    card.classList.toggle("selected",card.dataset.track===chosenTrack);
+    card.onclick=()=>{
+      if(chosenTrack!==card.dataset.track)selectedExamSubjects=[];
+      chosenTrack=card.dataset.track;
+      document.querySelectorAll(".track-card").forEach(x=>x.classList.toggle("selected",x===card));
+      updateSubjectPicker();
+    };
+  });
+  updateSubjectPicker();
+  dialog.showModal();
+}
+function showReward(label){
+ const side=document.getElementById("sideFlash");
+ const rainbow=label.includes("RAINBOW");
+ side.classList.toggle("rainbow",rainbow);
+ document.getElementById("sideMessage").textContent=rainbow?"RAINBOW":"GOLD";
+ side.classList.remove("show");void side.offsetWidth;side.classList.add("show");
+ const banner=document.getElementById("rewardBanner");
+ banner.textContent=label;banner.classList.remove("show");void banner.offsetWidth;banner.classList.add("show");
+ const layer=document.getElementById("celebration");layer.innerHTML="";
+ const colors=["#ffe36e","#ff6f91","#8de8ff","#c69bff","#a5ffb5","#ffffff"];
+ for(let i=0;i<85;i++){
+  const bit=document.createElement("i");bit.className="confetti";
+  bit.style.left=Math.random()*100+"%";bit.style.background=colors[i%colors.length];
+  bit.style.animationDelay=Math.random()*.65+"s";bit.style.transform=`rotate(${Math.random()*360}deg)`;
+  layer.appendChild(bit);
+ }
+ setTimeout(()=>{layer.innerHTML="";banner.classList.remove("show");side.classList.remove("show","rainbow");document.body.classList.remove("jackpot","rainbow")},2300);
+}
+
+let finalScores=[],finalTotal=0,finalExamDev=0,finalUniversities=[],selectedFinalUniversity=0,prepUsed=false,finalPath="";
+const examSubjectDefs=[
+ {name:"国語",max:200,w:[.75,.05,.05,.10,.02,.03],group:"common"},
+ {name:"英語",max:200,w:[.10,.10,.10,.25,.02,.33],group:"common"},
+ {name:"数学ⅠA",max:100,w:[.02,.55,.25,.08,.02,.08],group:"common"},
+ {name:"数学ⅡBC",max:100,w:[.02,.60,.25,.05,.02,.06],group:"common"},
+ {name:"情報",max:100,w:[.05,.15,.25,.35,.02,.18],group:"common"},
+ {name:"物理",max:100,w:[.02,.55,.35,.03,.02,.03],group:"optional"},
+ {name:"化学",max:100,w:[.03,.25,.50,.15,.02,.05],group:"optional"},
+ {name:"生物",max:100,w:[.08,.04,.40,.28,.04,.16],group:"optional"},
+ {name:"日本史",max:100,w:[.15,.02,.08,.55,.02,.18],group:"optional"},
+ {name:"世界史",max:100,w:[.15,.02,.08,.55,.02,.18],group:"optional"},
+ {name:"地理",max:100,w:[.12,.08,.25,.28,.05,.22],group:"optional"}
+];
+function getExamSubjects(){const selected=new Set(selectedExamSubjects);return examSubjectDefs.filter(s=>s.group==="common"||selected.has(s.name));}
+function estimateExamScores(boost=0){
+ return getExamSubjects().map((s,i)=>{
+  const skill=values.reduce((sum,v,j)=>sum+v*s.w[j],0);
+  const aptitude=skill*.72+calcDev()*.28+boost;
+  const swing=(Math.random()-.5)*(i<2?13:9);
+  return {...s,score:Math.max(0,Math.min(s.max,Math.round(s.max*(aptitude+swing)/100)))};
+ });
+}
+function scoreDeviation(total){return Math.max(25,Math.min(75,Math.round((35+total/1000*17.5)*10)/10))}
+function makeUniversityResults(dev){
+ const names=universityCandidates(dev);
+ const required=[dev+7,dev+2,dev-4];
+ return names.map((name,i)=>({name,kind:["第1志望・公立","第2志望・私立","第3志望・私立"][i],passed:dev>=required[i],stars:[3,3,2][i]}));
+}
+function showAction(message){const el=document.getElementById("resultAction");el.textContent=message;el.style.display="block";}
+function renderFinalResults(boost=0){
+ finalScores=estimateExamScores(boost);
+ finalTotal=finalScores.reduce((sum,s)=>sum+s.score,0);
+ finalExamDev=scoreDeviation(finalTotal);
+ finalUniversities=makeUniversityResults(finalExamDev);
+ selectedFinalUniversity=finalUniversities.findIndex(u=>u.passed);
+ if(selectedFinalUniversity<0)selectedFinalUniversity=2;
+ const rank=Math.max(1,Math.round(500000*Math.pow(1-finalTotal/1150,2))).toLocaleString("ja-JP");
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("deviation").textContent=finalExamDev.toFixed(1);
+ document.getElementById("finalRank").textContent=rank;
+ document.getElementById("examDeviation").textContent=finalExamDev.toFixed(1);
+ document.getElementById("resultTrack").textContent=(chosenTrack||"文系")+"志望";
+ const cards=document.getElementById("subjectScores");cards.innerHTML="";
+ finalScores.forEach(s=>{
+  const card=document.createElement("div");card.className="subject-score"+(s.score/s.max<.5?" low":"");
+  card.innerHTML=`<div class="name">${s.name}</div><div class="points">${s.score}<small> / ${s.max}</small></div>`;
+  cards.appendChild(card);
+ });
+ document.getElementById("totalScore").textContent=finalTotal;
+ document.getElementById("examMood").textContent="本番の調子　"+(finalTotal>=700?"好調":finalTotal>=500?"平常":"苦戦");
+ const list=document.getElementById("universityResults");list.innerHTML="";
+ finalUniversities.forEach((u,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="university-result"+(i===selectedFinalUniversity?" selected":"");
+  b.innerHTML=`<span class="rank-label">${u.kind}</span><span class="school-name">${u.name}</span><span class="outcome"><span class="${u.passed?"pass-tag":"fail-tag"}">${u.passed?"合格":"不合格"}</span><span style="color:#ffdc83">★${u.stars}</span></span>`;
+  b.addEventListener("click",()=>{selectedFinalUniversity=i;[...list.children].forEach((x,j)=>x.classList.toggle("selected",i===j));document.getElementById("resultMainButton").textContent=u.passed?u.name+"に進学する":"進路を決定する";});
+  list.appendChild(b);
+ });
+ document.getElementById("resultMainButton").textContent=finalUniversities[selectedFinalUniversity].name+"に進学する";
+ document.getElementById("resultMainButton").disabled=false;
+ document.getElementById("resultAction").style.display="none";
+ document.getElementById("prepButton").disabled=prepUsed;
+ document.getElementById("prepButton").textContent=prepUsed?"予備校（利用済み）":"予備校";
+}
+function showFinalScreen(){
+ document.body.classList.add("results-mode");
+ document.getElementById("finalScreen").style.display="block";
+ renderFinalResults();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("prepButton").addEventListener("click",()=>{
+ if(prepUsed)return;
+ prepUsed=true;renderFinalResults(8);
+ showAction("予備校で1年間学び、再受験しました。学力の伸びを加味した新しい得点と合否です。");
+});
+document.getElementById("roninButton").addEventListener("click",()=>{
+ finalPath="仮面浪人";
+ document.getElementById("choiceTitle").textContent="仮面浪人を選択中";
+ document.getElementById("choiceDescription").textContent="合格した大学に進学しながら、再受験を目指すルートです。";
+ showAction("仮面浪人を選択しました。合格した大学を確保したまま再挑戦します。");
+});
+document.getElementById("advanceButton").addEventListener("click",()=>{
+ const u=finalUniversities[selectedFinalUniversity];
+ if(!u.passed){showAction("選択した大学は不合格です。合格した大学を選ぶか、別の進路を選択してください。");return;}
+ finalPath="進学";showAction(u.name+"への進学を選択しました。下のボタンで確定できます。");
+});
+document.getElementById("resultMainButton").addEventListener("click",()=>{
+ if(finalPath==="仮面浪人"){showAction("進路決定：仮面浪人。大学に在籍しながら再受験を目指します。");}
+ else{
+  const u=finalUniversities[selectedFinalUniversity];
+  if(!u.passed){showAction("不合格の大学は進学先にできません。合格した大学を選択してください。");return;}
+  showAction("進路決定："+u.name+"に進学します。おめでとう！");
+ }
+ document.getElementById("resultMainButton").textContent="進路決定済み";
+ document.getElementById("resultMainButton").disabled=true;
+});
+
+function finishYear(changes){
+ values=values.map((v,i)=>Math.max(0,Math.min(100,v+changes[i])));
+ deviations[year]=calcDev();
+ year++;
+ update();
+ if(year===10 && !chosenUniversity) showUniversityChoice();
+ if(year===12){
+  showFinalScreen();
+ }
+ busy=false;document.getElementById("spinBtn").disabled=false;
+}
+document.getElementById("spinBtn").addEventListener("click",()=>{
+ if(busy)return;
+ if(year===12){reset();return}
+ busy=true;document.getElementById("spinBtn").disabled=true;
+ // マイナス成長をなくし、毎年0〜10の範囲で能力が伸びる仕様
+ const jackpotRoll=Math.random();
+ const isRainbow=jackpotRoll<0.005;
+ const isGold=!isRainbow && jackpotRoll<0.03;
+ const bonus=isRainbow?20:isGold?15:0;
+ // 通常成長は小さめ中心。+8〜10はかなり低確率にする
+ const rollGrowth=()=>{
+   const r=Math.random();
+   if(r<0.08) return 0;
+   if(r<0.13) return 1;
+   if(r<0.20) return 2;
+   if(r<0.30) return 3;
+   if(r<0.498) return 4;
+   if(r<0.748) return 5;
+   if(r<0.928) return 6;
+   if(r<0.978) return 7;
+   if(r<0.993) return 8;
+   if(r<0.997) return 9;
+   return 10;
+ };
+ const changes=values.map(()=>rollGrowth());
+ if(bonus){
+   const target=Math.floor(Math.random()*6);
+   changes[target]=bonus;
+   document.body.classList.add(isRainbow?"rainbow":"jackpot");
+   showReward(isRainbow?"🌈 RAINBOW BONUS +20!! 🌈":"👑 GOLD BONUS +15!!");
+ }
+ const reels=names.map((_,i)=>document.getElementById("r"+i));
+ reels.forEach((r,i)=>{
+  r.classList.add("spinning");
+  let n=0;const timer=setInterval(()=>{r.textContent=symbols[Math.floor(Math.random()*symbols.length)];if(n++%3===0)beep(260+i*65,.035)},Math.max(25,75/speed));
+  setTimeout(()=>{clearInterval(timer);r.classList.remove("spinning");let delta=changes[i];r.textContent="+"+delta;beep(520+i*80,.1);if(i===5)setTimeout(()=>finishYear(changes),350/speed)},(900+i*230)/speed);
+ });
+});
+document.getElementById("speedBtn").addEventListener("click",()=>{
+ speed=speed===1?2:speed===2?4:1;
+ document.getElementById("speedBtn").textContent=`演出速度 ${speed}x`;
+});
+setupSubjectPicker();
+document.getElementById("saveChoice").addEventListener("click",()=>{
+ const ns=selectedExamSubjects.filter(x=>["物理","化学","生物"].includes(x)).length;
+ const nh=selectedExamSubjects.filter(x=>["日本史","世界史","地理"].includes(x)).length;
+ if(!chosenTrack || ns!==1 || nh!==2){alert("理科から1科目、地歴から2科目を選択してください。");return;}
+ chosenUniversity=chosenTrack;
+ chosenSubjects=["国語","英語","数学ⅠA","数学ⅡBC","情報",...selectedExamSubjects];
+ document.getElementById("choiceDialog").close();update();
+});
+
+function reset(){
+ document.body.classList.remove("results-mode");document.getElementById("finalScreen").style.display="none";document.getElementById("resultMainButton").disabled=false;prepUsed=false;finalPath="";
+ year=0;values=randomStartValues();deviations=Array(12).fill(null);chosenUniversity="";chosenSubjects=[];selectedUniversity="";chosenTrack="";selectedExamSubjects=[];busy=false;speed=1;
+ document.getElementById("speedBtn").textContent="演出速度 1x";
+ document.getElementById("resultDialog").close();document.getElementById("choiceDialog").close();document.getElementById("subjectPicker").style.display="none";document.querySelectorAll(".track-card").forEach(x=>x.classList.remove("selected"));document.querySelectorAll("#subjectPicker .subject-choice").forEach(x=>{x.classList.remove("selected");x.disabled=false;x.setAttribute("aria-pressed","false")});document.getElementById("scienceCount").textContent="0/1科目";document.getElementById("historyCount").textContent="0/2科目";document.getElementById("saveChoice").disabled=true;
+ names.forEach((_,i)=>document.getElementById("r"+i).textContent="—");update();
+}
+document.getElementById("soundBtn").addEventListener("click",()=>{soundOn=!soundOn;document.getElementById("soundState").textContent=soundOn?"ON":"OFF";});
+document.getElementById("howBtn").addEventListener("click",()=>document.getElementById("howDialog").showModal());
+document.getElementById("closeHow").addEventListener("click",()=>document.getElementById("howDialog").close());
+document.getElementById("resetBtn").addEventListener("click",reset);
+document.getElementById("restartBottom").addEventListener("click",reset);
+update();
+</script>
+</body>
+</html>
